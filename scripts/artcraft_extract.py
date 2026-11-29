@@ -129,7 +129,7 @@ for package in packages:
             updated = absolute.sub(public_url, updated)
             # Also rewrite ordinary relative references and app-root asset paths.
             relative = re.compile(
-                r"""(?:\.\.?/|/)?(?:[A-Za-z0-9_.@+-]+/)*""" + escaped_file
+                r"""(?<![A-Za-z0-9_.@+/-])(?:\.\.?/|/)?(?:[A-Za-z0-9_.@+-]+/)*""" + escaped_file
             )
             updated = relative.sub(public_url, updated)
         # Final safety check: no malformed duplicate scheme may survive extraction.
