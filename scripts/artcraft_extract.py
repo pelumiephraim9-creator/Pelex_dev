@@ -117,21 +117,25 @@ for package in packages:
             continue
         updated = source
         for filename, public_url in wasm_urls.items():
-            # Replace the complete reference, including any existing absolute URL or
-            # /artcraft-wasm/<app>/ prefix. Replacing only the basename creates a
-            # malformed URL such as https://hosthttps://host/.../file.wasm.
-            escaped = re.escape(filename)
-            reference = re.compile(
-                r"""(?:https?://[^\s'"<>)]*/|(?:\.\.?/|/)?(?:[A-Za-z0-9_.@+-]+/)*)"""
-                + escaped
+            # Match the whole malformed or valid absolute URL ending in this exact
+            # app/filename, then replace it with the one canonical R2 URL. This also
+            # repairs concatenated hosts such as hosthttps://host/artcraft-wasm/...
+            escaped_app = re.escape(app_id)
+            escaped_file = re.escape(filename)
+            absolute = re.compile(
+                r"""https?://[^\s'"<>)]*?/artcraft-wasm/"""
+                + escaped_app + r"/" + escaped_file
             )
-            updated = reference.sub(lambda _match: public_url, updated)
-        # Repair duplicated HTTPS prefixes within each URL reference, without
-        # rewriting unrelated markup or merging separate URLs on minified lines.
-        updated = re.sub(r"""(https?://[^\s\'"<>]*?)(https?://)""", r"\2", updated)
-        # Catch app-specific absolute paths assembled in source text even when their
-        # WASM filename is not present in the extracted inventory.
-        updated = updated.replace(f"/artcraft-wasm/{app_id}/", f"{ASSET_BASE}/{app_id}/")
+            updated = absolute.sub(public_url, updated)
+            # Also rewrite ordinary relative references and app-root asset paths.
+            relative = re.compile(
+                r"""(?:\.\.?/|/)?(?:[A-Za-z0-9_.@+-]+/)*""" + escaped_file
+            )
+            updated = relative.sub(public_url, updated)
+        # Final safety check: no malformed duplicate scheme may survive extraction.
+        # This is deliberately applied after per-file canonicalization.
+        if re.search(r"""https?://[^\s'"<>)]*https?://""", updated):
+            raise SystemExit(f"Malformed duplicated URL remains after rewrite in {app_id}: {asset.relative_to(target)}")
         if updated != source:
             asset.write_text(updated, encoding="utf-8")
 
@@ -148,8 +152,6 @@ for package in packages:
         if malformed:
             print(f"DEBUG malformed URL (asset base redacted): {malformed.group(0)[:500]!r}", flush=True)
             print(f"DEBUG URL scheme count after base redaction: {validation_text.count(chr(58)+chr(47)+chr(47))}", flush=True)
-            raise SystemExit(f"Malformed duplicated URL remains in {app_id}: {asset.relative_to(target)}")
-            raise SystemExit(f"Malformed duplicated URL remains in {app_id}: {asset.relative_to(target)}")
             raise SystemExit(f"Malformed duplicated URL remains in {app_id}: {asset.relative_to(target)}")
     for local_wasm in target.rglob("*.wasm"):
         local_wasm.unlink()
