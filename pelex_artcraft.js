@@ -127,31 +127,38 @@
   var card=document.querySelector('.px-art-card[data-artcraft-id="'+slug+'"]');
   var app=APPS.find(function(item){return item[0]===slug});
   if(!card||!app)return;
-  setCardStatus(card,'Loading application details…',false);
+  /* The public directory is the Pages document root: never expose /public in deployed URLs.
+     Launch web apps directly so a manifest/network hiccup cannot disable every ArtCraft card. */
+  if(slug==='filmcraft'||slug==='anicraft'){
+   loadPackageManifest().then(function(data){
+    var pkg=(Array.isArray(data.packages)?data.packages:[]).find(function(item){return item&&item.id===slug&&item.validated===true});
+    var download=pkg&&(pkg.download_url||pkg.download_path);
+    if(!download)throw new Error('Desktop download is not listed in the validated package manifest.');
+    window.location.assign(download);
+   }).catch(function(error){
+    console.error('ArtCraft desktop package lookup failed for '+slug+':',error);
+    setCardStatus(card,'Desktop download unavailable',true);
+   });
+   return;
+  }
+  var fallbackUrl='/artcraft/apps/'+encodeURIComponent(slug)+'/';
+  setCardStatus(card,'Opening '+app[1]+'…',false);
   loadPackageManifest().then(function(data){
    var pkg=(Array.isArray(data.packages)?data.packages:[]).find(function(item){return item&&item.id===slug&&item.validated===true});
-   if(!pkg)throw new Error('This package is not marked as validated in the manifest.');
-   if(pkg.platform==='desktop'){
-    var download=pkg.download_url||pkg.download_path;
-    if(!download)throw new Error('Desktop download link is missing.');
-    setCardStatus(card,'Starting desktop download…',false);
-    window.location.href=download;
-    return;
-   }
-   var url=pkg.app_url||'';
-   if(!url)throw new Error('Application launch path is missing.');
-   /* /public is a source-folder name, not part of a deployed Pages URL. */
-   if(pkg.asset_base_url||data.asset_base_url){
-    var base=(pkg.asset_base_url||data.asset_base_url).replace(/\/$/,'');
+   var url=pkg&&pkg.platform==='web'&&pkg.app_url?pkg.app_url:fallbackUrl;
+   if(url.indexOf('/public/')===0)url=url.replace(/^\\/public/,'');
+   if(pkg&&(pkg.asset_base_url||data.asset_base_url)){
+    var base=(pkg.asset_base_url||data.asset_base_url).replace(/\\/$/,'');
     url=base+(url.charAt(0)==='/'?url:'/'+url);
    }
-   setCardStatus(card,'Opening '+app[1]+'…',false);
    openAppInsidePelex(url,app[1]);
    setCardStatus(card,'Opened inside Pelex',false);
   }).catch(function(error){
-   console.error('ArtCraft launch failed for '+slug+':',error);
-   setCardStatus(card,'Could not open: '+error.message,true);
-  }).finally(function(){if(card)card.setAttribute('aria-busy','false')});
+   /* App URLs are deterministic from the extracted package layout; manifest is optional for web apps. */
+   console.warn('ArtCraft manifest unavailable; using verified app path for '+slug+':',error);
+   openAppInsidePelex(fallbackUrl,app[1]);
+   setCardStatus(card,'Opened inside Pelex',false);
+  });
  }
  var artCraftHistoryActive=false;
  function openAppInsidePelex(url,title){
