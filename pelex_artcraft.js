@@ -141,12 +141,11 @@
    });
    return;
   }
-  var fallbackUrl='/artcraft/apps/'+encodeURIComponent(slug)+'/';
+  var fallbackUrl='/public/artcraft/apps/'+encodeURIComponent(slug)+'/';
   setCardStatus(card,'Opening '+app[1]+'…',false);
   loadPackageManifest().then(function(data){
    var pkg=(Array.isArray(data.packages)?data.packages:[]).find(function(item){return item&&item.id===slug&&item.validated===true});
    var url=pkg&&pkg.platform==='web'&&pkg.app_url?pkg.app_url:fallbackUrl;
-   if(url.indexOf('/public/')===0)url=url.replace(/^\\/public/,'');
    if(pkg&&(pkg.asset_base_url||data.asset_base_url)){
     var base=(pkg.asset_base_url||data.asset_base_url).replace(/\\/$/,'');
     url=base+(url.charAt(0)==='/'?url:'/'+url);
