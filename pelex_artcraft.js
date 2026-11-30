@@ -87,8 +87,15 @@
   grid.innerHTML=APPS.map(function(a){
    var slug=a[0],name=a[1],desc=a[2],src=APP_ICON_URLS[slug]||(VERIFIED_ICONS[slug]?ROOT+'/apps/'+slug+'/icon.webp':'');
    var icon=src?'<img class="px-art-icon" src="'+src+'" alt="" loading="lazy" decoding="async">':'<span class="px-art-monogram" aria-hidden="true">'+esc(name.split(/\s+/).map(function(x){return x[0]}).join('').slice(0,2).toUpperCase())+'</span>';
-   return '<article class="px-art-card" data-artcraft-id="'+esc(slug)+'"><div class="px-art-cardtop">'+icon+'<h3>'+esc(name)+'</h3></div><p>'+esc(desc)+'</p></article>';
+   return '<article class="px-art-card" data-artcraft-id="'+esc(slug)+'" role="button" tabindex="0" aria-label="Open '+esc(name)+'"><div class="px-art-cardtop">'+icon+'<h3>'+esc(name)+'</h3></div><p>'+esc(desc)+'</p></article>';
   }).join('');
+  Array.prototype.forEach.call(grid.querySelectorAll('.px-art-card[data-artcraft-id]'),function(card){
+   var slug=card.getAttribute('data-artcraft-id');
+   var app=APPS.find(function(item){return item[0]===slug});
+   if(!app)return;
+   card.addEventListener('click',function(){if(card.dataset.artcraftTarget){if(card.dataset.artcraftPlatform==='desktop')window.location.assign(card.dataset.artcraftTarget);else openAppInsidePelex(card.dataset.artcraftTarget,app[1]);}else if(slug!=='filmcraft'&&slug!=='anicraft'){openAppInsidePelex('/artcraft/apps/'+encodeURIComponent(slug)+'/',app[1]);}});
+   card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click();}});
+  });
   loadPackageManifest();
  }
 
@@ -106,22 +113,21 @@
     if(!card)return;
     var app=APPS.find(function(item){return item[0]===pkg.id});
     var url=pkg.app_url||'';
-    if(url.indexOf('/artcraft/')===0)url='/public'+url;
+    /* Pages serves the contents of public/ at the site root; never prefix URLs with /public. */
+    if(url.indexOf('/public/')===0)url=url.replace(/^\/public/,'');
     if(pkg.platform==='desktop'){
      url=pkg.download_url||pkg.download_path||'';
      if(!url)return;
-     card.addEventListener('click',function(){window.location.href=url});
+     card.dataset.artcraftTarget=url;
+     card.dataset.artcraftPlatform='desktop';
      card.setAttribute('role','link');
-     card.setAttribute('tabindex','0');
      card.setAttribute('aria-label','Download '+app[1]);
-     card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();window.location.href=url}});
     }else{
      if(!url)return;
-     card.addEventListener('click',function(){openAppInsidePelex(url,app[1])});
+     card.dataset.artcraftTarget=url;
+     card.dataset.artcraftPlatform='web';
      card.setAttribute('role','button');
-     card.setAttribute('tabindex','0');
      card.setAttribute('aria-label','Open '+app[1]+' inside Pelex');
-     card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openAppInsidePelex(url,app[1])}});
     }
     card.setAttribute('data-ready','true');
    });
