@@ -70,7 +70,7 @@
    '.px-art-status{font-size:10px;font-weight:700;color:var(--muted,#68758c);padding-top:8px;border-top:1px solid var(--line,#e3e8f1)}'+
    '.px-art-download{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border-radius:9px;background:#0b2a5b;color:#fff!important;text-decoration:none;font-size:12px;font-weight:700;margin-top:2px}'+
    '.px-art-download:hover{background:#123b78}'+
-   '.px-art-note{font-size:12px;color:var(--muted,#68758c);margin:16px 0 0}'+
+   '.px-art-note{font-size:12px;color:var(--muted,#68758c);margin:16px 0 0}'+'body.px-art-modal-open{overflow:hidden}'+'.px-art-app-modal[hidden]{display:none!important}'+'.px-art-app-modal{position:fixed;inset:0;z-index:10060;display:flex;flex-direction:column;background:#fff;color:#17243b}'+'.px-art-app-toolbar{height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border-bottom:1px solid #e3e8f1;background:#fff}'+'.px-art-app-title{font-weight:700;font-size:14px}'+'.px-art-app-close{border:1px solid #d8e0ec;border-radius:9px;background:#fff;color:#17243b;padding:9px 13px;font:inherit;cursor:pointer}'+'.px-art-app-frame{display:block;flex:1 1 auto;width:100%;height:calc(100% - 54px);min-height:0;border:0;background:#fff}'+
    '@media(max-width:560px){.px-art-head{align-items:flex-start;gap:12px}.px-art-brand{width:175px}.px-art-studio{padding:14px}.px-art-card{padding:12px}}'+
    ':root[data-theme="dark"] .px-art-icon{background:#fff}';
   document.head.appendChild(s);
@@ -100,7 +100,7 @@
  }
 
  function loadPackageManifest(){
-  fetch('/public/artcraft/package-manifest.json',{cache:'no-store'}).then(function(r){
+  fetch('/artcraft/package-manifest.json',{cache:'no-store'}).then(function(r){
    if(!r.ok)throw new Error('manifest unavailable');
    return r.json();
   }).then(function(data){
@@ -148,9 +148,10 @@
   }
   panel.querySelector('.px-art-app-title').textContent=title;
   var frame=panel.querySelector('iframe');
+  panel.hidden=false;
   frame.src=url;
   frame.title=title;
-  panel.hidden=false;
+  frame.setAttribute('loading','eager');
   document.body.classList.add('px-art-modal-open');
   document.addEventListener('keydown',handleAppEscape);
  }
