@@ -13,3 +13,7 @@ public/artcraft/apps/vectorcraft/vectorcraft-web-80ef79e0b9e423a1_bg.wasm filter
 public/artcraft/apps/effectcraft/effectcraft_web_bg.wasm filter=lfs diff=lfs merge=lfs -text
 public/artcraft/apps/wordcraft/wordcraft-web-bc9cdbc0b42827ee_bg.wasm filter=lfs diff=lfs merge=lfs -text
 public/artcraft/packages/filmcraft.zip filter=lfs diff=lfs merge=lfs -text
+public/artcraft/apps/designcraft/designcraft-web-16f39a7afb39f996_bg.wasm filter=lfs diff=lfs merge=lfs -text
+public/artcraft/apps/pdfcraft/pdfcraft-web-cd80501f4d444001_bg.wasm filter=lfs diff=lfs merge=lfs -text
+public/artcraft/apps/vectorcraft/vectorcraft-web-4fcc8b2396f911d4_bg.wasm filter=lfs diff=lfs merge=lfs -text
+public/artcraft/apps/wordcraft/wordcraft-web-cbf2749e5f9ce197_bg.wasm filter=lfs diff=lfs merge=lfs -text
