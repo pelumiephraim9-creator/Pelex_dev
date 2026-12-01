@@ -59,6 +59,7 @@
    '.px-art-account-logo{display:block;width:100%;height:auto;object-fit:contain}.px-art-account-logo.px-art-logo-dark{display:none}:root[data-theme="dark"] .px-art-account-logo.px-art-logo-light{display:none}:root[data-theme="dark"] .px-art-account-logo.px-art-logo-dark{display:block}.px-art-account-panel h2{margin:7px 0 9px;font-size:22px;color:var(--ink,#17243b)}'+
    '.px-art-account-panel p{font-size:14px;line-height:1.55;color:var(--muted,#68758c)}.px-art-account-continue{display:flex;width:100%;box-sizing:border-box;margin-top:18px}'+
    '.px-art-account-panel .px-art-account-security{font-size:12px;margin:13px 0 0}.px-art-modal-open{overflow:hidden}'+
+   '.px-art-app-modal[hidden]{display:none!important}.px-art-app-modal{position:fixed;inset:0;z-index:10060;background:var(--panel,#fff);display:flex;flex-direction:column;box-sizing:border-box}.px-art-app-toolbar{height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border-bottom:1px solid var(--line,#e3e8f1);background:var(--panel,#fff);color:var(--ink,#17243b)}.px-art-app-title{font-weight:700;font-size:14px}.px-art-app-close{border:1px solid var(--line,#e3e8f1);background:var(--soft,#f5f7fb);color:var(--ink,#17243b);border-radius:9px;padding:8px 13px;font:inherit;cursor:pointer}.px-art-app-frame{display:block;width:100%;height:calc(100% - 54px);min-height:0;flex:1;border:0;background:#fff}'+
    '@media(max-width:560px){.px-art-account-panel{padding:24px 20px;border-radius:17px}}'+
    '.px-art-section{margin:0 0 14px}.px-art-section h2{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:19px;color:var(--ink,#17243b)}'+
    '.px-art-section h2 span{font-size:11px;font-weight:700;color:var(--muted,#68758c);border:1px solid var(--line,#e3e8f1);padding:4px 8px;border-radius:20px}'+
@@ -70,7 +71,7 @@
    '.px-art-status{font-size:10px;font-weight:700;color:var(--muted,#68758c);padding-top:8px;border-top:1px solid var(--line,#e3e8f1)}'+
    '.px-art-download{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border-radius:9px;background:#0b2a5b;color:#fff!important;text-decoration:none;font-size:12px;font-weight:700;margin-top:2px}'+
    '.px-art-download:hover{background:#123b78}'+
-   '.px-art-note{font-size:12px;color:var(--muted,#68758c);margin:16px 0 0}'+'body.px-art-modal-open{overflow:hidden}'+'.px-art-app-modal[hidden]{display:none!important}'+'.px-art-app-modal{position:fixed;inset:0;z-index:10060;display:flex;flex-direction:column;background:#fff;color:#17243b}'+'.px-art-app-toolbar{height:54px;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border-bottom:1px solid #e3e8f1;background:#fff}'+'.px-art-app-title{font-weight:700;font-size:14px}'+'.px-art-app-close{border:1px solid #d8e0ec;border-radius:9px;background:#fff;color:#17243b;padding:9px 13px;font:inherit;cursor:pointer}'+'.px-art-app-frame{display:block;flex:1 1 auto;width:100%;height:calc(100% - 54px);min-height:0;border:0;background:#fff}'+
+   '.px-art-note{font-size:12px;color:var(--muted,#68758c);margin:16px 0 0}'+
    '@media(max-width:560px){.px-art-head{align-items:flex-start;gap:12px}.px-art-brand{width:175px}.px-art-studio{padding:14px}.px-art-card{padding:12px}}'+
    ':root[data-theme="dark"] .px-art-icon{background:#fff}';
   document.head.appendChild(s);
@@ -81,56 +82,54 @@
   grid.addEventListener('error',function(e){
    var img=e.target;if(!img||!img.classList||!img.classList.contains('px-art-icon'))return;
    var card=img.closest('.px-art-card'),heading=card&&card.querySelector('h3'),name=heading?heading.textContent:'';
-   var initials=name.split(/\s+/).map(function(x){return x[0]}).join('').slice(0,2).toUpperCase();
+   var initials=name.split(/\\s+/).map(function(x){return x[0]}).join('').slice(0,2).toUpperCase();
    img.outerHTML='<span class="px-art-monogram" aria-hidden="true">'+esc(initials)+'</span>';
   },true);
   grid.innerHTML=APPS.map(function(a){
    var slug=a[0],name=a[1],desc=a[2],src=APP_ICON_URLS[slug]||(VERIFIED_ICONS[slug]?ROOT+'/apps/'+slug+'/icon.webp':'');
-   var icon=src?'<img class="px-art-icon" src="'+src+'" alt="" loading="lazy" decoding="async">':'<span class="px-art-monogram" aria-hidden="true">'+esc(name.split(/\s+/).map(function(x){return x[0]}).join('').slice(0,2).toUpperCase())+'</span>';
-   return '<article class="px-art-card" data-artcraft-id="'+esc(slug)+'" role="button" tabindex="0" aria-label="Open '+esc(name)+'"><div class="px-art-cardtop">'+icon+'<h3>'+esc(name)+'</h3></div><p>'+esc(desc)+'</p></article>';
+   var icon=src?'<img class="px-art-icon" src="'+src+'" alt="'+esc(name)+' icon" loading="lazy" decoding="async">':'<span class="px-art-monogram" aria-hidden="true">'+esc(name.split(/\\s+/).map(function(x){return x[0]}).join('').slice(0,2).toUpperCase())+'</span>';
+   return '<article class="px-art-card" data-artcraft-id="'+esc(slug)+'" role="button" tabindex="0" aria-label="Open '+esc(name)+'"><div class="px-art-cardtop">'+icon+'<h3>'+esc(name)+'</h3></div><p>'+esc(desc)+'</p><div class="px-art-status">Open inside Pelex</div></article>';
   }).join('');
   Array.prototype.forEach.call(grid.querySelectorAll('.px-art-card[data-artcraft-id]'),function(card){
-   var slug=card.getAttribute('data-artcraft-id');
-   var app=APPS.find(function(item){return item[0]===slug});
-   if(!app)return;
-   card.addEventListener('click',function(){if(card.dataset.artcraftTarget){if(card.dataset.artcraftPlatform==='desktop')window.location.assign(card.dataset.artcraftTarget);else openAppInsidePelex(card.dataset.artcraftTarget,app[1]);}else if(slug!=='filmcraft'&&slug!=='anicraft'){openAppInsidePelex('/artcraft/apps/'+encodeURIComponent(slug)+'/',app[1]);}});
-   card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click();}});
+   card.addEventListener('click',function(e){
+    e.preventDefault();e.stopPropagation();
+    launchArtCraftCard(card.getAttribute('data-artcraft-id'));
+   });
+   card.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'&&e.key!==' ')return;
+    e.preventDefault();e.stopPropagation();
+    launchArtCraftCard(card.getAttribute('data-artcraft-id'));
+   });
   });
   loadPackageManifest();
  }
-
+ var ARTCRAFT_DOWNLOADS={};
+ function launchArtCraftCard(slug){
+  var app=APPS.find(function(item){return item[0]===slug});
+  if(!app)return;
+  if(slug==='filmcraft'||slug==='anicraft'){
+   var download=ARTCRAFT_DOWNLOADS[slug];
+   if(download){window.location.assign(download);return;}
+   console.warn('ArtCraft desktop download is not available yet:',slug);
+   return;
+  }
+  openAppInsidePelex('/public/artcraft/apps/'+encodeURIComponent(slug)+'/',app[1]);
+ }
  function loadPackageManifest(){
-  fetch('/artcraft/package-manifest.json',{cache:'no-store'}).then(function(r){
-   if(!r.ok)throw new Error('manifest unavailable');
+  fetch('/public/artcraft/package-manifest.json',{cache:'no-store'}).then(function(r){
+   if(!r.ok)throw new Error('manifest unavailable: '+r.status);
    return r.json();
   }).then(function(data){
    var packages=Array.isArray(data.packages)?data.packages:[];
    packages.forEach(function(pkg){
-    if(!pkg||pkg.validated!==true||!pkg.id||!APPS.some(function(app){return app[0]===pkg.id}))return;
-    var card=Array.prototype.find.call(document.querySelectorAll('.px-art-card[data-artcraft-id]'),function(el){
-     return el.getAttribute('data-artcraft-id')===pkg.id;
-    });
-    if(!card)return;
-    var app=APPS.find(function(item){return item[0]===pkg.id});
-    var url=pkg.app_url||'';
+    if(!pkg||pkg.validated!==true||!pkg.id)return;
     if(pkg.platform==='desktop'){
-     url=pkg.download_url||pkg.download_path||'';
-     if(!url)return;
-     card.dataset.artcraftTarget=url;
-     card.dataset.artcraftPlatform='desktop';
-     card.setAttribute('role','link');
-     card.setAttribute('aria-label','Download '+app[1]);
-    }else{
-     if(!url)return;
-     card.dataset.artcraftTarget=url;
-     card.dataset.artcraftPlatform='web';
-     card.setAttribute('role','button');
-     card.setAttribute('aria-label','Open '+app[1]+' inside Pelex');
+     var url=pkg.download_url||pkg.download_path;
+     if(url)ARTCRAFT_DOWNLOADS[pkg.id]=url;
     }
-    card.setAttribute('data-ready','true');
    });
   }).catch(function(error){
-   console.error('ArtCraft apps could not be loaded:',error);
+   console.error('ArtCraft download manifest could not be loaded:',error);
   });
  }
  function openAppInsidePelex(url,title){
@@ -146,10 +145,9 @@
   }
   panel.querySelector('.px-art-app-title').textContent=title;
   var frame=panel.querySelector('iframe');
-  panel.hidden=false;
   frame.src=url;
   frame.title=title;
-  frame.setAttribute('loading','eager');
+  panel.hidden=false;
   document.body.classList.add('px-art-modal-open');
   document.addEventListener('keydown',handleAppEscape);
  }
