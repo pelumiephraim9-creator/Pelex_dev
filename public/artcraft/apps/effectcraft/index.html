@@ -100,7 +100,7 @@
     }
     try {
       // Compile once: the page and its render workers instantiate the same module.
-      const wasmUrl = new URL("/artcraft-wasm/effectcraft/effectcraft_web_bg.wasm", location.href);
+      const wasmUrl = new URL("/artcraft-wasm/effectcraft/effectcraft_web_bg.wasm");
       let module;
       try {
         module = await WebAssembly.compileStreaming(fetch(wasmUrl));
