@@ -93,14 +93,14 @@
    var slug=card.getAttribute('data-artcraft-id');
    var app=APPS.find(function(item){return item[0]===slug});
    if(!app)return;
-   card.addEventListener('click',function(){if(card.dataset.artcraftTarget){if(card.dataset.artcraftPlatform==='desktop')window.location.assign(card.dataset.artcraftTarget);else openAppInsidePelex(card.dataset.artcraftTarget,app[1]);}else if(slug!=='filmcraft'&&slug!=='anicraft'){openAppInsidePelex('/artcraft/apps/'+encodeURIComponent(slug)+'/',app[1]);}});
+   card.addEventListener('click',function(){if(card.dataset.artcraftTarget){if(card.dataset.artcraftPlatform==='desktop')window.location.assign(card.dataset.artcraftTarget);else openAppInsidePelex(card.dataset.artcraftTarget,app[1]);}else if(slug!=='filmcraft'&&slug!=='anicraft'){openAppInsidePelex('/public/artcraft/apps/'+encodeURIComponent(slug)+'/',app[1]);}});
    card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();card.click();}});
   });
   loadPackageManifest();
  }
 
  function loadPackageManifest(){
-  fetch('/artcraft/package-manifest.json',{cache:'no-store'}).then(function(r){
+  fetch('/public/artcraft/package-manifest.json',{cache:'no-store'}).then(function(r){
    if(!r.ok)throw new Error('manifest unavailable');
    return r.json();
   }).then(function(data){
@@ -114,7 +114,7 @@
     var app=APPS.find(function(item){return item[0]===pkg.id});
     var url=pkg.app_url||'';
     /* Pages serves the contents of public/ at the site root; never prefix URLs with /public. */
-    if(url.indexOf('/public/')===0)url=url.replace(/^\/public/,'');
+    if(url.indexOf('/artcraft/apps/')===0)url='/public'+url;
     if(pkg.platform==='desktop'){
      url=pkg.download_url||pkg.download_path||'';
      if(!url)return;
