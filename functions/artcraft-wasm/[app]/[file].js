@@ -22,7 +22,7 @@ export async function onRequest({ params }) {
   const commit = ASSETS[key];
   if (!commit) return new Response("ArtCraft asset not found", { status: 404 });
 
-  const upstream = "https://media.githubusercontent.com/media/pelumiephraim9-creator/Uncle_Pelex_Agent/" +
+  const upstream = "https://media.githubusercontent.com/media/pelumiephraim9-creator/Pelex_dev/" +
     commit + "/public/artcraft/apps/" + key;
 
   let response;
